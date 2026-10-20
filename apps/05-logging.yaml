@@ -109,7 +109,7 @@ spec:
               type: clickhouse
               inputs:
                 - parse_logs
-              endpoint: "http://clickhouse.logging.svc:8123"
+              endpoint: "http://clickhouse.logging.svc.cluster.local:8123"
               database: "otel"
               table: "otel_logs"
               auth:
