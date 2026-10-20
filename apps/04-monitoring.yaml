@@ -42,7 +42,8 @@ spec:
               isDefault: false
               jsonData:
                 server: clickhouse.logging.svc.cluster.local
-                port: 8123
+                port: 9000
+                protocol: native
                 username: default
                 defaultDatabase: otel
                 tlsSkipVerify: true
