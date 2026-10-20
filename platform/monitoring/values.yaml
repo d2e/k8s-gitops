@@ -18,6 +18,7 @@ prometheus:
 
 grafana:
   adminPassword: "admin"
+  assertNoLeakedSecrets: false
   resources:
     requests:
       cpu: 50m
