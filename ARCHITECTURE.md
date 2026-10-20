@@ -127,8 +127,9 @@ gitops/
 │   ├── 02-security.yaml           # Kyverno Policies & Calico NetPols
 │   ├── 03-networking.yaml         # Envoy Gateway, Routes & Policies
 │   ├── 04-monitoring.yaml         # Prometheus, Grafana, Alertmanager
-│   ├── 05-logging.yaml            # Vector Agent DaemonSet
-│   └── 06-keycloak.yaml           # Keycloak IAM & PostgreSQL DB
+│   ├── 05-logging.yaml            # Vector Agent DaemonSet (OTel pipeline)
+│   ├── 06-keycloak.yaml           # Keycloak IAM & PostgreSQL DB
+│   └── 07-clickhouse.yaml         # ClickHouse Columnar Database (OTel logs)
 └── platform/                      # Version-controlled Manifests & Helm Values
     ├── governance/
     ├── security/
@@ -136,7 +137,8 @@ gitops/
     ├── cert-manager/
     ├── monitoring/
     ├── logging/
-    └── keycloak/
+    ├── keycloak/
+    └── clickhouse/
 ```
 
 ### Self-Healing & Drift Detection
@@ -179,12 +181,19 @@ Single Sign-On is unified across all web interfaces using **Keycloak**:
   * Pre-loaded with official Kubernetes compute and cluster monitoring dashboards.
   * Authenticated via Keycloak generic OAuth.
 
-### Log Collection Stack
+### Log Collection & Analytics Stack (OpenTelemetry + ClickHouse)
 * **Vector (by Datadog)**:
   * Runs as a lightweight **Rust DaemonSet** on every cluster node.
   * Tunnels into `/var/log/pods` to read all container stdout/stderr.
-  * Vector Remap Language (VRL) parses JSON payloads and enriches records with namespace, pod, and container tags.
-  * Native sinks ready for forwarding to ClickHouse, OpenSearch, or Grafana Loki.
+  * Vector Remap Language (VRL) structures and maps log records into the CNCF **OpenTelemetry (OTel)** log format (`Timestamp`, `TraceId`, `SpanId`, `SeverityText`, `SeverityNumber`, `ServiceName`, `Body`, `ResourceAttributes`, `LogAttributes`).
+  * Emits OTel logs directly into ClickHouse via native HTTP batch streaming.
+* **ClickHouse (Columnar OLAP Database)**:
+  * StatefulSet running in namespace `logging` backed by `local-path` persistent volume storage.
+  * Database: `otel`, Table: `otel_logs` (CNCF OpenTelemetry standard schema).
+  * High-performance log indexing and SQL query engine.
+* **Grafana ClickHouse Integration**:
+  * Configured via official `grafana-clickhouse-datasource` plugin.
+  * Enables SQL querying, log filtering, and log analytics directly inside the Grafana UI.
 
 ---
 

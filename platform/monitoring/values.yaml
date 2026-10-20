@@ -19,6 +19,21 @@ prometheus:
 grafana:
   adminPassword: "000000"
   assertNoLeakedSecrets: false
+  plugins:
+    - grafana-clickhouse-datasource
+  additionalDataSources:
+    - name: ClickHouse
+      type: grafana-clickhouse-datasource
+      access: proxy
+      isDefault: false
+      jsonData:
+        server: clickhouse.logging.svc.cluster.local
+        port: 8123
+        username: default
+        defaultDatabase: otel
+        tlsSkipVerify: true
+      secureJsonData:
+        password: "000000"
   resources:
     requests:
       cpu: 50m
