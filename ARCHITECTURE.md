@@ -237,3 +237,64 @@ Automated etcd database snapshots and PKI certificate backups are managed via:
 ```bash
 /home/dt/project/practice_kube/platform/05-backup-dr/backup-etcd-pki.sh
 ```
+
+---
+
+## 9. Cluster Lifecycle & Power Management
+
+When powering off or starting the multi-node Kubernetes cluster (hosted on Multipass virtual machines), follow this strict sequence to prevent `etcd` raft database corruption:
+
+### Graceful Cluster Power-Off Sequence
+Always stop the worker nodes first so that application workloads terminate cleanly, followed by the control plane so that `etcd` writes are fully flushed to disk:
+
+```bash
+# 1. Stop the worker node workloads
+multipass stop k8s-worker1
+
+# 2. Stop the control plane and etcd
+multipass stop k8s-control
+```
+
+### Cluster Startup Sequence
+Always start the control plane first to initialize `etcd` and the Kubernetes API server before worker nodes connect:
+
+```bash
+# 1. Start the control plane
+multipass start k8s-control
+
+# 2. Start the worker node
+multipass start k8s-worker1
+
+# 3. Verify node readiness and running pods
+kubectl get nodes -o wide
+kubectl get pods -A
+```
+
+---
+
+## 10. Secrets Management & Vault Architecture
+
+### Auto-Unseal & Storage Design
+- **Storage**: Persistent 2Gi volume on `local-path` mounted at `/vault/data`.
+- **Auto-Unseal**: Vault initializes in a sealed state with Shamir keys. An automated Kubernetes secret `vault-unseal` is mounted into `platform-vault-0` under `/vault/unseal/key`. A container `postStart` lifecycle hook automatically runs `vault operator unseal` on every pod restart with zero human intervention.
+
+### Kubernetes Authentication & Pod Secret Injection
+Applications consume secrets from Vault without storing static credentials in Git:
+1. **Kubernetes Auth**: Vault verifies the pod's native `ServiceAccount` JWT token with the Kubernetes API (`TokenReview`).
+2. **Vault Agent Injector**: Webhook intercepts pod creation and injects a sidecar that mounts an in-memory `tmpfs` volume at `/vault/secrets/`.
+3. **Dynamic Secrets**: For PostgreSQL databases, Vault connects as an admin and generates short-lived, unique database roles on demand (`CREATE ROLE ... VALID UNTIL '1h'`). When the pod terminates or the lease expires, Vault automatically drops the user, eliminating shared or leaked database passwords.
+
+---
+
+## 11. State & Storage Architecture: etcd vs. Redis Cache
+
+The platform maintains a clear architectural distinction between consensus-driven state and in-memory caching:
+
+| Feature | `etcd` (Cluster State) | `Redis` (Application Cache) |
+| :--- | :--- | :--- |
+| **Primary Role** | Kubernetes single source of truth | High-speed ephemeral cache & session store |
+| **CAP Property** | **CP** (Consistency & Partition Tolerance) | **In-Memory / AP** (Availability & Speed) |
+| **Consensus** | **Raft Consensus** (strict majority quorum) | Asynchronous master-replica replication |
+| **Durability** | Append-only WAL + disk `fsync` on every write | In-memory RAM with optional async snapshots |
+| **Change Streams** | MVCC revision-based watch (replayable history) | Fire-and-forget Pub/Sub |
+| **Why K8s Uses etcd** | Split-brain prevention, guaranteed linearizability, and historical revision tracking for controllers | Not suitable for cluster state due to risk of asynchronous data loss on power failure |
