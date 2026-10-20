@@ -17,3 +17,20 @@ spec:
       backendRefs:
         - name: argocd-server
           port: 80
+      timeouts:
+        request: 0s
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: argocd-stream-policy
+  namespace: argocd
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: argocd-route
+  timeout:
+    http:
+      requestTimeout: 0s
+      maxStreamDuration: 0s

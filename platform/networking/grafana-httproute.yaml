@@ -7,6 +7,8 @@ spec:
   parentRefs:
     - name: eg-gateway
       namespace: envoy-gateway-system
+  hostnames:
+    - "grafana.local"
   rules:
     - matches:
         - path:
@@ -15,3 +17,20 @@ spec:
       backendRefs:
         - name: platform-monitoring-grafana
           port: 80
+      timeouts:
+        request: 0s
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: grafana-stream-policy
+  namespace: monitoring
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: grafana-route
+  timeout:
+    http:
+      requestTimeout: 0s
+      maxStreamDuration: 0s
