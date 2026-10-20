@@ -15,7 +15,7 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: vault
+        - name: platform-vault-ui
           port: 8200
       timeouts:
         request: 60s
