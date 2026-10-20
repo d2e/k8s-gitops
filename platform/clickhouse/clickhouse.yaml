@@ -30,8 +30,6 @@ spec:
       labels:
         app: clickhouse
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: k8s-worker1
       containers:
         - name: clickhouse
           image: clickhouse/clickhouse-server:24.8
@@ -51,7 +49,7 @@ spec:
               containerPort: 9000
           resources:
             requests:
-              cpu: 100m
+              cpu: 20m
               memory: 256Mi
             limits:
               memory: 1024Mi
