@@ -35,7 +35,19 @@ spec:
               inputs:
                 - kubernetes_logs
               source: |
-                .Timestamp = .timestamp
+                if is_timestamp(.timestamp) {
+                  .Timestamp = to_unix_timestamp!(.timestamp, "nanoseconds")
+                } else if is_string(.timestamp) {
+                  parsed_ts, err = parse_timestamp(.timestamp, "%+")
+                  if err == null {
+                    .Timestamp = to_unix_timestamp!(parsed_ts, "nanoseconds")
+                  } else {
+                    .Timestamp = to_unix_timestamp!(now(), "nanoseconds")
+                  }
+                } else {
+                  .Timestamp = to_unix_timestamp!(now(), "nanoseconds")
+                }
+
                 .TraceId = ""
                 .SpanId = ""
                 .TraceFlags = 0
