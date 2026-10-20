@@ -212,9 +212,9 @@ Single Sign-On is unified across all web interfaces using **Keycloak**:
 ### Platform Endpoints & Credentials
 | Service | URL | Authentication Method | Primary Credentials |
 | :--- | :--- | :--- | :--- |
-| **Argo CD** | `http://argocd.local` | Keycloak SSO / Local Fallback | `devops` / `DevOpsPass123!` |
-| **Grafana** | `http://grafana.local` | Keycloak SSO / Local Fallback | `devops` / `DevOpsPass123!` |
-| **Keycloak Admin** | `http://keycloak.local` | Master Realm Admin | `admin` / `KeycloakAdmin123!` |
+| **Argo CD** | `http://argocd.local` | Keycloak SSO / Local Fallback | `devops` / `000000` *(Local: `admin` / `000000`)* |
+| **Grafana** | `http://grafana.local` | Keycloak SSO / Local Fallback | `devops` / `000000` *(Local: `admin` / `000000`)* |
+| **Keycloak Admin** | `http://keycloak.local` | Master Realm Admin | `admin` / `000000` |
 
 ### Disaster Recovery
 Automated etcd database snapshots and PKI certificate backups are managed via:

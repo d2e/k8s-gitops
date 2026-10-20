@@ -31,7 +31,7 @@ spec:
                     requests:
                       storage: 2Gi
         grafana:
-          adminPassword: "admin"
+          adminPassword: "000000"
           assertNoLeakedSecrets: false
           resources:
             requests:

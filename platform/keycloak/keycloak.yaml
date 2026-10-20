@@ -6,7 +6,7 @@ metadata:
 type: Opaque
 stringData:
   KEYCLOAK_ADMIN: "admin"
-  KEYCLOAK_ADMIN_PASSWORD: "KeycloakAdmin123!"
+  KEYCLOAK_ADMIN_PASSWORD: "000000"
 ---
 apiVersion: v1
 kind: Service
