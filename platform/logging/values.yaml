@@ -1,0 +1,54 @@
+role: "Agent"
+
+service:
+  enabled: false
+
+tolerations:
+  - operator: Exists
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+customConfig:
+  data_dir: /var/lib/vector
+
+  sources:
+    kubernetes_logs:
+      type: kubernetes_logs
+
+  transforms:
+    parse_logs:
+      type: remap
+      inputs:
+        - kubernetes_logs
+      source: |
+        .cluster = "multipass-k8s"
+        # Parse JSON payload if message is valid JSON
+        if exists(.message) {
+          parsed, err = parse_json(.message)
+          if err == null {
+            .json = parsed
+          }
+        }
+
+  sinks:
+    console:
+      type: console
+      inputs:
+        - parse_logs
+      encoding:
+        codec: json
+
+    # Optional sink for Grafana Loki or Elasticsearch / OpenSearch:
+    # loki:
+    #   type: loki
+    #   inputs: [parse_logs]
+    #   endpoint: "http://loki.monitoring.svc.cluster.local:3100"
+    #   labels:
+    #     app: "{{ '{{' }} kubernetes.pod_labels.app {{ '}}' }}"
+    #     namespace: "{{ '{{' }} kubernetes.pod_namespace {{ '}}' }}"
+    #     container: "{{ '{{' }} kubernetes.container_name {{ '}}' }}"

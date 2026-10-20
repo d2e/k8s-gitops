@@ -1,0 +1,58 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-logging
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: 'https://helm.vector.dev'
+    chart: vector
+    targetRevision: 0.60.0
+    helm:
+      valuesObject:
+        role: "Agent"
+        service:
+          enabled: false
+        tolerations:
+          - operator: Exists
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        customConfig:
+          data_dir: /var/lib/vector
+          sources:
+            kubernetes_logs:
+              type: kubernetes_logs
+          transforms:
+            parse_logs:
+              type: remap
+              inputs:
+                - kubernetes_logs
+              source: |
+                .cluster = "multipass-k8s"
+                if exists(.message) {
+                  parsed, err = parse_json(.message)
+                  if err == null {
+                    .json = parsed
+                  }
+                }
+          sinks:
+            console:
+              type: console
+              inputs:
+                - parse_logs
+              encoding:
+                codec: json
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: vector-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
