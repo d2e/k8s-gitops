@@ -38,6 +38,21 @@ spec:
               memory: 150Mi
             limits:
               memory: 512Mi
+          grafana.ini:
+            server:
+              root_url: "http://grafana.local"
+            "auth.generic_oauth":
+              enabled: true
+              name: Keycloak
+              allow_sign_up: true
+              client_id: grafana
+              client_secret: grafana-client-secret-12345
+              scopes: "openid email profile"
+              auth_url: "http://keycloak.local/realms/k8s/protocol/openid-connect/auth"
+              token_url: "http://keycloak.local/realms/k8s/protocol/openid-connect/token"
+              api_url: "http://keycloak.local/realms/k8s/protocol/openid-connect/userinfo"
+              role_attribute_path: "contains(groups[*], 'admin') && 'Admin' || 'Viewer'"
+              auto_login: false
         alertmanager:
           alertmanagerSpec:
             resources:
