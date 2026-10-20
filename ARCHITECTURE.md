@@ -197,16 +197,22 @@ Single Sign-On is unified across all web interfaces using **Keycloak**:
 
 ---
 
-## 7. Security & Governance
+## 7. Security, Secrets & Governance
 
-1. **Kyverno Policy Engine**:
+1. **HashiCorp Vault Secrets Engine**:
+   * Namespace: `vault`.
+   * Standalone StatefulSet with persistent storage (`local-path` PVC 2Gi).
+   * Web UI enabled at `http://vault.local`.
+   * Dynamic and static KV v2 secret engine.
+   * Vault Agent Injector mutating webhook for automated sidecar secret injection into Kubernetes pods.
+2. **Kyverno Policy Engine**:
    * Rejects privileged containers (`securityContext.privileged: true`).
    * Blocks privilege escalation (`allowPrivilegeEscalation: false`).
    * Enforces non-root execution (`runAsNonRoot: true`).
    * Mandates CPU/Memory requests and limits on all workloads.
-2. **Calico NetworkPolicies**:
+3. **Calico NetworkPolicies**:
    * Enforces zero-trust isolation between production workloads.
-3. **Namespace Guardrails**:
+4. **Namespace Guardrails**:
    * Default `ResourceQuota` and `LimitRange` preventing runaway pod memory leaks from destabilizing the host.
 
 ---
@@ -215,7 +221,7 @@ Single Sign-On is unified across all web interfaces using **Keycloak**:
 
 ### Host Setup (`/etc/hosts`)
 ```text
-10.97.0.210 argocd.local grafana.local keycloak.local
+10.97.0.210 argocd.local grafana.local keycloak.local vault.local
 ```
 
 ### Platform Endpoints & Credentials
@@ -224,6 +230,7 @@ Single Sign-On is unified across all web interfaces using **Keycloak**:
 | **Argo CD** | `http://argocd.local` | Keycloak SSO / Local Fallback | `devops` / `000000` *(Local: `admin` / `000000`)* |
 | **Grafana** | `http://grafana.local` | Keycloak SSO / Local Fallback | `devops` / `000000` *(Local: `admin` / `000000`)* |
 | **Keycloak Admin** | `http://keycloak.local` | Master Realm Admin | `admin` / `000000` |
+| **Vault** | `http://vault.local` | Username/Password or Token | `admin` / `000000` *(Token: `000000`)* |
 
 ### Disaster Recovery
 Automated etcd database snapshots and PKI certificate backups are managed via:
