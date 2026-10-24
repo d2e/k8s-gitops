@@ -41,7 +41,7 @@ spec:
     spec:
       containers:
         - name: keycloak
-          image: quay.io/keycloak/keycloak:26.0.7
+          image: quay.io/phasetwo/phasetwo-keycloak:26.0.7
           args: ["start"]
           env:
             - name: KC_DB
@@ -85,19 +85,19 @@ spec:
             httpGet:
               path: /health/ready
               port: 9000
-            initialDelaySeconds: 30
+            initialDelaySeconds: 45
             periodSeconds: 10
             timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /health/live
               port: 9000
-            initialDelaySeconds: 60
+            initialDelaySeconds: 75
             periodSeconds: 15
             timeoutSeconds: 3
           resources:
             requests:
               cpu: 100m
-              memory: 384Mi
+              memory: 512Mi
             limits:
-              memory: 1024Mi
+              memory: 1280Mi
